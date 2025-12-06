@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>RDLS :: Local Host</title>
+    <style>
+        /* Основа - тёмная консоль */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a12;
+            color: #8a8aff;
+            font-family: 'Consolas', 'Monaco', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Эффект CRT */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 10, 20, 0.12) 0px,
+                rgba(0, 10, 20, 0.12) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Консольный блок */
+        .console {
+            width: 95%;
+            max-width: 850px;
+            background: rgba(12, 12, 22, 0.97);
+            border: 1px solid #3333ff;
+            border-radius: 1px;
+            box-shadow: 0 0 40px rgba(51, 51, 255, 0.2);
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Заголовок RDLS */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3333aa;
+        }
+        .title {
+            color: #a86eff;
+            font-size: 2em;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(168, 110, 255, 0.5);
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #6666cc;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* Сетка информации */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .info-cell {
+            background: rgba(20, 20, 35, 0.7);
+            border: 1px solid #4444aa;
+            padding: 15px;
+            border-radius: 1px;
+        }
+        .info-label {
+            color: #6666ff;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .info-value {
+            color: #aaaaff;
+            font-size: 1.1em;
+            word-break: break-all;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            margin: 25px 0;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #6666ff;
+            font-size: 0.9em;
+        }
+        .progress-bar {
+            height: 14px;
+            background: rgba(30, 30, 50, 0.7);
+            border: 1px solid #4444ff;
+            border-radius: 1px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3333ff, #8866ff);
+            transition: width 0.3s ease;
+        }
+
+        /* Статусная строка */
+        .status-line {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid #3a3aff;
+            padding: 12px 15px;
+            margin: 20px 0;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+        }
+        .status-prefix {
+            color: #a86eff;
+            margin-right: 10px;
+        }
+        .status-text {
+            color: #8a8aff;
+        }
+
+        /* Описание */
+        .description {
+            background: rgba(15, 15, 25, 0.6);
+            border-left: 2px solid #8866ff;
+            padding: 15px;
+            margin: 20px 0;
+            color: #9999ff;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        /* Футер */
+        .footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #222244;
+            color: #555588;
+            font-size: 0.85em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Эффект CRT -->
+    <div class="crt-overlay"></div>
+
+    <!-- Консоль -->
+    <div class="console">
+        <!-- Заголовок -->
+        <div class="header">
+            <div class="title">RDLS</div>
+            <div class="subtitle">Darkness Local Server | Private Host</div>
+        </div>
+
+        <!-- Сетка информации -->
+        <div class="info-grid">
+            <div class="info-cell">
+                <div class="info-label">Карта</div>
+                <div class="info-value" id="mapName">[ожидание]</div>
+            </div>
+            <div class="info-cell">
+                <div class="info-label">Режим</div>
+                <div class="info-value" id="gameMode">[ожидание]</div>
+            </div>
+            <div class="info-cell">
+                <div class="info-label">Локация</div>
+                <div class="info-value">127.0.0.1:27015</div>
+            </div>
+        </div>
+
+        <!-- Прогресс-бар -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <span>Загрузка RDLS</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Статус -->
+        <div class="status-line">
+            <span class="status-prefix">RDLS></span>
+            <span class="status-text" id="statusText">Инициализация локального хоста...</span>
+        </div>
+
+        <!-- Описание -->
+        <div class="description">
+            <strong>Локальный сервер RDLS</strong><br>
+            Приватный хост для игры с друзьями. Динамический режим, закрытое сетевое окружение.
+        </div>
+
+        <!-- Футер -->
+        <div class="footer">
+            RDLS Darkness Local Server © 2023 | Только для приватного использования
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Элементы
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const statusText = document.getElementById('statusText');
+        const mapNameElement = document.getElementById('mapName');
+        const gameModeElement = document.getElementById('gameMode');
+
+        // Глобальные переменные
+        let totalFiles = 0;
+        let neededFiles = 0;
+
+        // ========== ФУНКЦИИ ДЛЯ ДВИЖКА GMod ==========
+        function SetFilesTotal(total) {
+            totalFiles = parseInt(total) || 0;
+            updateProgress();
+        }
+
+        function SetFilesNeeded(needed) {
+            neededFiles = parseInt(needed) || 0;
+            updateProgress();
+        }
+
+        // ========== ОБНОВЛЕНИЕ ПРОГРЕССА ==========
+        function updateProgress() {
+            if (totalFiles > 0 && totalFiles >= neededFiles) {
+                let downloadedFiles = totalFiles - neededFiles;
+                let percent = Math.min(100, Math.round((downloadedFiles / totalFiles) * 100));
+                
+                progressBar.style.width = percent + "%";
+                progressPercent.textContent = percent + "%";
+                
+                // Обновляем статус
+                if (window.$loading && window.$loading !== "$loading") {
+                    statusText.textContent = window.$loading;
+                } else {
+                    statusText.textContent = `Загрузка файлов: ${downloadedFiles}/${totalFiles}`;
+                }
+                
+                // При 100% меняем статус
+                if (percent >= 100) {
+                    statusText.textContent = "RDLS готов. Подключение...";
+                }
+                
+                // Обновляем информацию
+                updateInfo();
+            } else {
+                // Если данных о файлах нет, используем общий статус
+                if (window.$loading && window.$loading !== "$loading") {
+                    statusText.textContent = window.$loading;
+                }
+                updateInfo();
+            }
+        }
+
+        // ========== ОБНОВЛЕНИЕ ИНФОРМАЦИИ ==========
+        function updateInfo() {
+            // Карта
+            if (window.$mapname && window.$mapname !== "$mapname") {
+                mapNameElement.textContent = window.$mapname;
+            }
+            
+            // Режим игры (динамический)
+            if (window.$gamemode && window.$gamemode !== "$gamemode") {
+                gameModeElement.textContent = window.$gamemode;
+            }
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        function init() {
+            console.log("RDLS Console initialized");
+            
+            // Периодическое обновление информации
+            setInterval(() => {
+                updateInfo();
+                if (window.$loading && window.$loading !== "$loading") {
+                    statusText.textContent = window.$loading;
+                }
+            }, 300);
+            
+            // Через 3 секунды, если нет данных о прогрессе, показываем базовый статус
+            setTimeout(() => {
+                if (totalFiles === 0 && progressBar.style.width === "0%") {
+                    statusText.textContent = "Ожидание данных от сервера RDLS...";
+                }
+            }, 3000);
+        }
+
+        // Запуск
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
